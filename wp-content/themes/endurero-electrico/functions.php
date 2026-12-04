@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'EE_THEME_VERSION', '1.0.0' );
+define( 'EE_CONTACT_EMAIL', 'hola@endureroelectrico.com' );
 
 function ee_theme_setup() {
 	load_theme_textdomain( 'endurero-electrico', get_template_directory() . '/languages' );
@@ -160,13 +161,160 @@ function ee_save_episode_data( $post_id ) {
 }
 add_action( 'save_post_episodio', 'ee_save_episode_data' );
 
+function ee_get_episode_zero_url() {
+	$episode_zero = get_page_by_path( 'episodio-0', OBJECT, 'episodio' );
+
+	if ( $episode_zero instanceof WP_Post && 'publish' === $episode_zero->post_status ) {
+		return get_permalink( $episode_zero );
+	}
+
+	$archive_url = get_post_type_archive_link( 'episodio' );
+
+	return $archive_url ? $archive_url : home_url( '/#episodios' );
+}
+
+function ee_get_spanish_provinces() {
+	return array(
+		'A Coruña',
+		'Álava',
+		'Albacete',
+		'Alicante',
+		'Almería',
+		'Asturias',
+		'Ávila',
+		'Badajoz',
+		'Barcelona',
+		'Bizkaia',
+		'Burgos',
+		'Cáceres',
+		'Cádiz',
+		'Cantabria',
+		'Castellón',
+		'Ciudad Real',
+		'Córdoba',
+		'Cuenca',
+		'Gipuzkoa',
+		'Girona',
+		'Granada',
+		'Guadalajara',
+		'Huelva',
+		'Huesca',
+		'Illes Balears',
+		'Jaén',
+		'La Rioja',
+		'Las Palmas',
+		'León',
+		'Lleida',
+		'Lugo',
+		'Madrid',
+		'Málaga',
+		'Murcia',
+		'Navarra',
+		'Ourense',
+		'Palencia',
+		'Pontevedra',
+		'Salamanca',
+		'Santa Cruz de Tenerife',
+		'Segovia',
+		'Sevilla',
+		'Soria',
+		'Tarragona',
+		'Teruel',
+		'Toledo',
+		'Valencia',
+		'Valladolid',
+		'Zamora',
+		'Zaragoza',
+		'Ceuta',
+		'Melilla',
+	);
+}
+
+function ee_contact_redirect( $status ) {
+	$redirect_url = add_query_arg( 'ee_contact', sanitize_key( $status ), home_url( '/' ) );
+	wp_safe_redirect( $redirect_url . '#contacto' );
+	exit;
+}
+
+function ee_handle_contact_submission() {
+	if ( 'POST' !== strtoupper( isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '' ) ) {
+		wp_die( esc_html__( 'Método de solicitud no permitido.', 'endurero-electrico' ), '', array( 'response' => 405 ) );
+	}
+
+	$nonce = isset( $_POST['ee_contact_nonce'] ) && is_string( $_POST['ee_contact_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['ee_contact_nonce'] ) ) : '';
+	if ( ! wp_verify_nonce( $nonce, 'ee_contact_submission' ) ) {
+		ee_contact_redirect( 'error' );
+	}
+
+	$honeypot = isset( $_POST['ee_company_website'] ) && is_string( $_POST['ee_company_website'] ) ? trim( wp_unslash( $_POST['ee_company_website'] ) ) : '';
+	if ( '' !== $honeypot ) {
+		ee_contact_redirect( 'error' );
+	}
+
+	$name     = isset( $_POST['ee_name'] ) && is_string( $_POST['ee_name'] ) ? sanitize_text_field( wp_unslash( $_POST['ee_name'] ) ) : '';
+	$province = isset( $_POST['ee_province'] ) && is_string( $_POST['ee_province'] ) ? sanitize_text_field( wp_unslash( $_POST['ee_province'] ) ) : '';
+	$phone    = isset( $_POST['ee_phone'] ) && is_string( $_POST['ee_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['ee_phone'] ) ) : '';
+	$email    = isset( $_POST['ee_email'] ) && is_string( $_POST['ee_email'] ) ? sanitize_email( wp_unslash( $_POST['ee_email'] ) ) : '';
+	$model    = isset( $_POST['ee_model'] ) && is_string( $_POST['ee_model'] ) ? sanitize_text_field( wp_unslash( $_POST['ee_model'] ) ) : '';
+	$consent  = isset( $_POST['ee_privacy_consent'] ) && '1' === $_POST['ee_privacy_consent'];
+
+	$models = array(
+		'Talaria Komodo',
+		'Talaria Sting Pro',
+		'Talaria Sting R',
+		'Talaria XXX Pro',
+	);
+
+	if (
+		'' === $name ||
+		! in_array( $province, ee_get_spanish_provinces(), true ) ||
+		! preg_match( '/^[0-9+\s().-]{6,25}$/', $phone ) ||
+		! is_email( $email ) ||
+		! in_array( $model, $models, true ) ||
+		! $consent
+	) {
+		ee_contact_redirect( 'error' );
+	}
+
+	$recipient = EE_CONTACT_EMAIL;
+	$subject   = sprintf(
+		/* translators: %s: requested Talaria model. */
+		__( 'Solicitud de prueba Talaria: %s', 'endurero-electrico' ),
+		$model
+	);
+	$message = implode(
+		"\n",
+		array(
+			__( 'Nueva solicitud de prueba recibida desde Endurero Eléctrico.', 'endurero-electrico' ),
+			'',
+			sprintf( __( 'Nombre: %s', 'endurero-electrico' ), $name ),
+			sprintf( __( 'Provincia: %s', 'endurero-electrico' ), $province ),
+			sprintf( __( 'Teléfono: %s', 'endurero-electrico' ), $phone ),
+			sprintf( __( 'Email: %s', 'endurero-electrico' ), $email ),
+			sprintf( __( 'Modelo: %s', 'endurero-electrico' ), $model ),
+			__( 'Aceptó la política de privacidad: Sí', 'endurero-electrico' ),
+			sprintf( __( 'Código de seguimiento: %s', 'endurero-electrico' ), 'ENDUREROELECTRICO' ),
+		)
+	);
+	$headers = array( 'Reply-To: ' . $name . ' <' . $email . '>' );
+
+	if ( ! $recipient || ! wp_mail( $recipient, $subject, $message, $headers ) ) {
+		ee_contact_redirect( 'error' );
+	}
+
+	ee_contact_redirect( 'success' );
+}
+add_action( 'admin_post_ee_send_contact', 'ee_handle_contact_submission' );
+add_action( 'admin_post_nopriv_ee_send_contact', 'ee_handle_contact_submission' );
+
 function ee_fallback_menu() {
 	$archive_url = get_post_type_archive_link( 'episodio' );
 
 	return '<ul class="site-nav__list">'
-		. '<li><a href="' . esc_url( home_url( '/' ) ) . '#maquina">' . esc_html__( 'La máquina', 'endurero-electrico' ) . '</a></li>'
+		. '<li><a href="' . esc_url( home_url( '/' ) ) . '#maquina">' . esc_html__( 'KM 00 · Máquina', 'endurero-electrico' ) . '</a></li>'
+		. '<li><a href="' . esc_url( home_url( '/' ) ) . '#reto">' . esc_html__( 'KM 12 · Reto', 'endurero-electrico' ) . '</a></li>'
 		. '<li><a href="' . esc_url( $archive_url ? $archive_url : home_url( '/' ) ) . '">' . esc_html__( 'Episodios', 'endurero-electrico' ) . '</a></li>'
-		. '<li><a href="' . esc_url( home_url( '/' ) ) . '#ruta">' . esc_html__( 'Hoja de ruta', 'endurero-electrico' ) . '</a></li>'
-		. '<li><a href="' . esc_url( home_url( '/' ) ) . '#contacto">' . esc_html__( 'Contacto', 'endurero-electrico' ) . '</a></li>'
+		. '<li><a href="' . esc_url( home_url( '/' ) ) . '#calendario">' . esc_html__( 'KM 36 · Calendario', 'endurero-electrico' ) . '</a></li>'
+		. '<li><a href="' . esc_url( home_url( '/' ) ) . '#contacto">' . esc_html__( 'KM 48 · Meta', 'endurero-electrico' ) . '</a></li>'
 		. '</ul>';
 }

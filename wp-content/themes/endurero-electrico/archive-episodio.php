@@ -14,7 +14,7 @@ get_header();
 <main id="contenido">
 	<header class="page-intro">
 		<div class="section-shell">
-			<p class="eyebrow"><?php esc_html_e( 'KM 25 · Diario de campo', 'endurero-electrico' ); ?></p>
+			<p class="eyebrow"><?php esc_html_e( 'KM 24 · Diario de campo', 'endurero-electrico' ); ?></p>
 			<h1><?php esc_html_e( 'Episodios y datos.', 'endurero-electrico' ); ?></h1>
 			<p class="page-intro__description"><?php esc_html_e( 'Cada salida deja una historia y datos reales de autonomía, terreno y rendimiento. Aquí empieza el registro.', 'endurero-electrico' ); ?></p>
 		</div>
