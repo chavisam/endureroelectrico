@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <header class="site-header">
 	<div class="site-header__inner">
 		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php esc_attr_e( 'Endurero Eléctrico, inicio', 'endurero-electrico' ); ?>">
-			<img class="brand__logo" src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo-endurero-electrico.jpeg' ); ?>" alt="" width="1600" height="749">
+			<img class="brand__logo" src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/logo-endurero-electrico-111.png' ); ?>" alt="" width="650" height="250">
 		</a>
 		<nav class="site-nav" aria-label="<?php esc_attr_e( 'Navegación principal', 'endurero-electrico' ); ?>">
 			<button class="site-nav__toggle" type="button" aria-expanded="false" aria-controls="primary-menu">

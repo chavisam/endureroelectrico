@@ -309,12 +309,27 @@ add_action( 'admin_post_nopriv_ee_send_contact', 'ee_handle_contact_submission' 
 
 function ee_fallback_menu() {
 	$archive_url = get_post_type_archive_link( 'episodio' );
+	$shop_page   = get_page_by_path( 'tienda', OBJECT, 'page' );
+	$parts_page  = get_page_by_path( 'recambios', OBJECT, 'page' );
+	$is_home     = function_exists( 'is_front_page' ) && is_front_page();
+	$is_archive  = function_exists( 'is_post_type_archive' ) && is_post_type_archive( 'episodio' );
+	$home_class  = $is_home ? ' current-menu-item' : '';
+	$home_current = $is_home ? ' aria-current="page"' : '';
+	$archive_class = $is_archive ? ' current-menu-item' : '';
+	$archive_current = $is_archive ? ' aria-current="page"' : '';
+	$is_shop_current = $shop_page && function_exists( 'is_page' ) && is_page( $shop_page->ID );
+	$is_parts_current = $parts_page && function_exists( 'is_page' ) && is_page( $parts_page->ID );
+	$shop_item = $shop_page
+		? '<li class="menu-item' . ( $is_shop_current ? ' current-menu-item' : '' ) . '"><a href="' . esc_url( get_permalink( $shop_page ) ) . '"' . ( $is_shop_current ? ' aria-current="page"' : '' ) . '>' . esc_html__( 'Tienda', 'endurero-electrico' ) . '</a></li>'
+		: '<li class="menu-item menu-item--upcoming"><span class="site-nav__upcoming" aria-disabled="true">' . esc_html__( 'Tienda', 'endurero-electrico' ) . '<small>' . esc_html__( 'Próximamente', 'endurero-electrico' ) . '</small></span></li>';
+	$parts_item = $parts_page
+		? '<li class="menu-item' . ( $is_parts_current ? ' current-menu-item' : '' ) . '"><a href="' . esc_url( get_permalink( $parts_page ) ) . '"' . ( $is_parts_current ? ' aria-current="page"' : '' ) . '>' . esc_html__( 'Recambios', 'endurero-electrico' ) . '</a></li>'
+		: '<li class="menu-item menu-item--upcoming"><span class="site-nav__upcoming" aria-disabled="true">' . esc_html__( 'Recambios', 'endurero-electrico' ) . '<small>' . esc_html__( 'Próximamente', 'endurero-electrico' ) . '</small></span></li>';
 
 	return '<ul class="site-nav__list">'
-		. '<li><a href="' . esc_url( home_url( '/' ) ) . '#maquina">' . esc_html__( 'KM 00 · Máquina', 'endurero-electrico' ) . '</a></li>'
-		. '<li><a href="' . esc_url( home_url( '/' ) ) . '#reto">' . esc_html__( 'KM 12 · Reto', 'endurero-electrico' ) . '</a></li>'
-		. '<li><a href="' . esc_url( $archive_url ? $archive_url : home_url( '/' ) ) . '">' . esc_html__( 'Episodios', 'endurero-electrico' ) . '</a></li>'
-		. '<li><a href="' . esc_url( home_url( '/' ) ) . '#calendario">' . esc_html__( 'KM 36 · Calendario', 'endurero-electrico' ) . '</a></li>'
-		. '<li><a href="' . esc_url( home_url( '/' ) ) . '#contacto">' . esc_html__( 'KM 48 · Meta', 'endurero-electrico' ) . '</a></li>'
+		. '<li class="menu-item' . $home_class . '"><a href="' . esc_url( home_url( '/' ) ) . '"' . $home_current . '>' . esc_html__( 'Inicio', 'endurero-electrico' ) . '</a></li>'
+		. '<li class="menu-item' . $archive_class . '"><a href="' . esc_url( $archive_url ? $archive_url : home_url( '/#episodios' ) ) . '"' . $archive_current . '>' . esc_html__( 'Noticias', 'endurero-electrico' ) . '</a></li>'
+		. $shop_item
+		. $parts_item
 		. '</ul>';
 }
